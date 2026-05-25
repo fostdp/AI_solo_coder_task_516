@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 显微镜系统测试台</title>
+    <link rel="stylesheet" href="test.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 显微镜模拟系统 - 自动化测试台</h1>
+            <p class="subtitle">对焦算法、细胞计数、分裂期识别的综合测试</p>
+        </header>
+
+        <div class="test-controls">
+            <div class="control-group">
+                <button id="runAllBtn" class="btn primary">▶️ 运行全部测试</button>
+                <button id="runFocusBtn" class="btn secondary">🔍 对焦算法测试</button>
+                <button id="runCountBtn" class="btn secondary">🔢 细胞计数测试</button>
+                <button id="runMitosisBtn" class="btn secondary">🧬 分裂期识别测试</button>
+                <button id="runSharpnessBtn" class="btn secondary">📊 清晰度评价</button>
+                <button id="exportReportBtn" class="btn success">📄 导出报告</button>
+            </div>
+        </div>
+
+        <div class="test-content">
+            <div class="test-canvas-section">
+                <h3>测试视野</h3>
+                <div class="canvas-container">
+                    <canvas id="testCanvas" width="400" height="400"></canvas>
+                    <div class="canvas-overlay">
+                        <span id="canvasStatus">准备就绪</span>
+                    </div>
+                </div>
+                <div class="canvas-controls">
+                    <label>
+                        放大倍数:
+                        <select id="testMagnification">
+                            <option value="100">100× (低倍)</option>
+                            <option value="400">400× (中倍)</option>
+                            <option value="1000" selected>1000× (高倍)</option>
+                        </select>
+                    </label>
+                    <label>
+                        对焦值: <span id="focusValue">50</span>
+                        <input type="range" id="focusSlider" min="0" max="100" value="50">
+                    </label>
+                </div>
+            </div>
+
+            <div class="test-results-section">
+                <div class="tabs">
+                    <button class="tab active" data-tab="summary">📊 总览</button>
+                    <button class="tab" data-tab="focus">🔍 对焦测试</button>
+                    <button class="tab" data-tab="count">🔢 计数测试</button>
+                    <button class="tab" data-tab="mitosis">🧬 分裂期测试</button>
+                    <button class="tab" data-tab="sharpness">📈 清晰度评价</button>
+                </div>
+
+                <div class="tab-content">
+                    <div id="summary" class="tab-pane active">
+                        <div class="summary-cards">
+                            <div class="card">
+                                <div class="card-title">✅ 通过率</div>
+                                <div class="card-value" id="passRate">0%</div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title">🧪 测试总数</div>
+                                <div class="card-value" id="totalTests">0</div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title">⏱️ 执行时间</div>
+                                <div class="card-value" id="execTime">0ms</div>
+                            </div>
+                            <div class="card">
+                                <div class="card-title">📐 对焦精度</div>
+                                <div class="card-value" id="avgFocusAccuracy">0%</div>
+                            </div>
+                        </div>
+                        <div id="summaryLog" class="test-log"></div>
+                    </div>
+
+                    <div id="focus" class="tab-pane">
+                        <h3>🔍 对焦算法测试</h3>
+                        <div class="test-metrics">
+                            <div class="metric">
+                                <span class="label">低倍对焦阈值:</span>
+                                <span class="value" id="lowMagThreshold">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">高倍对焦阈值:</span>
+                                <span class="value" id="highMagThreshold">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">最佳对焦点:</span>
+                                <span class="value" id="bestFocus">-</span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="focusChart" width="400" height="200"></canvas>
+                        </div>
+                        <div id="focusLog" class="test-log"></div>
+                    </div>
+
+                    <div id="count" class="tab-pane">
+                        <h3>🔢 细胞计数准确性测试</h3>
+                        <div class="test-metrics">
+                            <div class="metric">
+                                <span class="label">实际细胞数:</span>
+                                <span class="value" id="actualCellCount">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">检测细胞数:</span>
+                                <span class="value" id="detectedCellCount">-</span>
+                            </div>
+                            <div class="metric">
+                                <span class="label">准确率:</span>
+                                <span class="value" id="countAccuracy">-</span>
+                            </div>
+                        </div>
+                        <div id="countLog" class="test-log"></div>
+                    </div>
+
+                    <div id="mitosis" class="tab-pane">
+                        <h3>🧬 有丝分裂期识别测试</h3>
+                        <div class="phase-results">
+                            <div class="phase-card" data-phase="interphase">
+                                <div class="phase-name">间期</div>
+                                <div class="phase-status" id="interphaseStatus">-</div>
+                            </div>
+                            <div class="phase-card" data-phase="prophase">
+                                <div class="phase-name">前期</div>
+                                <div class="phase-status" id="prophaseStatus">-</div>
+                            </div>
+                            <div class="phase-card" data-phase="metaphase">
+                                <div class="phase-name">中期</div>
+                                <div class="phase-status" id="metaphaseStatus">-</div>
+                            </div>
+                            <div class="phase-card" data-phase="anaphase">
+                                <div class="phase-name">后期</div>
+                                <div class="phase-status" id="anaphaseStatus">-</div>
+                            </div>
+                            <div class="phase-card" data-phase="telophase">
+                                <div class="phase-name">末期</div>
+                                <div class="phase-status" id="telophaseStatus">-</div>
+                            </div>
+                        </div>
+                        <div class="confusion-matrix">
+                            <h4>混淆矩阵</h4>
+                            <canvas id="confusionMatrix" width="400" height="300"></canvas>
+                        </div>
+                        <div id="mitosisLog" class="test-log"></div>
+                    </div>
+
+                    <div id="sharpness" class="tab-pane">
+                        <h3>📈 图像清晰度评价</h3>
+                        <div class="sharpness-metrics">
+                            <div class="metric-group">
+                                <h4>频域分析</h4>
+                                <div class="metric">
+                                    <span class="label">方差:</span>
+                                    <span class="value" id="variance">-</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="label">拉普拉斯方差:</span>
+                                    <span class="value" id="laplacianVariance">-</span>
+                                </div>
+                            </div>
+                            <div class="metric-group">
+                                <h4>梯度分析</h4>
+                                <div class="metric">
+                                    <span class="label">Sobel梯度能量:</span>
+                                    <span class="value" id="sobelEnergy">-</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="label">Tenengrad梯度:</span>
+                                    <span class="value" id="tenengrad">-</span>
+                                </div>
+                            </div>
+                            <div class="metric-group">
+                                <h4>频域指标</h4>
+                                <div class="metric">
+                                    <span class="label">FFT高频能量:</span>
+                                    <span class="value" id="fftEnergy">-</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="label">Brenner梯度:</span>
+                                    <span class="value" id="brenner">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="sharpnessChart" width="400" height="200"></canvas>
+                        </div>
+                        <div id="sharpnessLog" class="test-log"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="test.js"></script>
+</body>
+</html>

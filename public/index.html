@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>显微镜细胞观察模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 显微镜细胞观察模拟</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="microscope-section">
+                <div class="microscope-body">
+                    <div class="eyepiece">
+                        <div class="eyepiece-top"></div>
+                    </div>
+                    <div class="microscope-tube"></div>
+                    <div class="objective-turret">
+                        <div class="objective" data-magnification="100">100×</div>
+                        <div class="objective" data-magnification="400">400×</div>
+                        <div class="objective active" data-magnification="1000">1000×</div>
+                    </div>
+                    <div class="stage">
+                        <div class="slide">
+                            <div class="slide-label">细胞装片</div>
+                        </div>
+                    </div>
+                    <div class="base">
+                        <div class="mirror"></div>
+                    </div>
+                </div>
+                
+                <div class="view-section">
+                    <div class="view-container">
+                        <canvas id="microscopeCanvas" width="500" height="500"></canvas>
+                        <div class="view-overlay">
+                            <div class="crosshair horizontal"></div>
+                            <div class="crosshair vertical"></div>
+                            <div class="scale-bar">
+                                <span id="scaleText">10μm</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="focus-info">
+                        <div class="focus-meter">
+                            <div class="focus-bar">
+                                <div class="focus-fill" id="focusFill"></div>
+                            </div>
+                            <span>对焦度: <strong id="focusScore">0</strong>%</span>
+                        </div>
+                        <div class="magnification-info">
+                            放大倍数: <strong id="currentMagnification">1000</strong>×
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <div class="control-group">
+                    <h3>🔘 对焦控制</h3>
+                    <div class="knob-section">
+                        <div class="knob-group">
+                            <label>粗准焦螺旋</label>
+                            <div class="knob coarse" id="coarseKnob">
+                                <div class="knob-inner"></div>
+                                <div class="knob-indicator"></div>
+                            </div>
+                            <div class="knob-buttons">
+                                <button class="knob-btn" data-knob="coarse" data-direction="up">▲</button>
+                                <button class="knob-btn" data-knob="coarse" data-direction="down">▼</button>
+                            </div>
+                        </div>
+                        <div class="knob-group">
+                            <label>细准焦螺旋</label>
+                            <div class="knob fine" id="fineKnob">
+                                <div class="knob-inner"></div>
+                                <div class="knob-indicator"></div>
+                            </div>
+                            <div class="knob-buttons">
+                                <button class="knob-btn" data-knob="fine" data-direction="up">▲</button>
+                                <button class="knob-btn" data-knob="fine" data-direction="down">▼</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🔍 放大倍数</h3>
+                    <div class="magnification-buttons">
+                        <button class="mag-btn" data-mag="100">100×</button>
+                        <button class="mag-btn" data-mag="400">400×</button>
+                        <button class="mag-btn active" data-mag="1000">1000×</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🧬 细胞类型</h3>
+                    <div class="cell-buttons">
+                        <button class="cell-btn active" data-cell="animal">动物细胞</button>
+                        <button class="cell-btn" data-cell="plant">植物细胞</button>
+                        <button class="cell-btn" data-cell="bacteria">细菌</button>
+                        <button class="cell-btn" data-cell="blood">血细胞</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🎨 染色效果</h3>
+                    <div class="stain-buttons">
+                        <button class="stain-btn active" data-stain="normal">普通光镜</button>
+                        <button class="stain-btn" data-stain="giemsa">吉姆萨染色</button>
+                        <button class="stain-btn" data-stain="he">HE染色</button>
+                        <button class="stain-btn" data-stain="fluorescence">荧光标记</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🧫 血细胞计数板</h3>
+                    <div class="hemocytometer-controls">
+                        <div class="counting-info">
+                            <span>已计数: <strong id="cellCount">0</strong></span>
+                            <span>正确: <strong id="correctCount">0</strong></span>
+                            <span>准确率: <strong id="accuracy">0</strong>%</span>
+                        </div>
+                        <div class="counting-buttons">
+                            <button id="toggleGridBtn" class="secondary-btn">📐 显示网格</button>
+                            <button id="verifyCountBtn" class="secondary-btn">✅ 验证计数</button>
+                            <button id="resetCountBtn" class="secondary-btn">🔄 重置</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>🔬 细胞分裂</h3>
+                    <div class="mitosis-controls">
+                        <div class="phase-info">
+                            当前时期: <strong id="currentPhase">间期</strong>
+                        </div>
+                        <div class="phase-buttons">
+                            <button class="phase-btn" data-phase="interphase">间期</button>
+                            <button class="phase-btn" data-phase="prophase">前期</button>
+                            <button class="phase-btn" data-phase="metaphase">中期</button>
+                            <button class="phase-btn" data-phase="anaphase">后期</button>
+                            <button class="phase-btn" data-phase="telophase">末期</button>
+                        </div>
+                        <div class="animation-buttons">
+                            <button id="playMitosisBtn" class="secondary-btn">▶️ 播放动画</button>
+                            <button id="pauseMitosisBtn" class="secondary-btn">⏸️ 暂停</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>📝 观察记录</h3>
+                    <div class="record-section">
+                        <textarea id="observationNotes" placeholder="输入观察笔记..."></textarea>
+                        <button id="saveRecordBtn" class="primary-btn">💾 保存记录</button>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>📊 历史记录</h3>
+                    <div id="recordsList" class="records-list">
+                        <div class="empty-record">暂无记录</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

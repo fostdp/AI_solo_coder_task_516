@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>显微镜细胞观察模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔬 显微镜细胞观察模拟</h1>
+        
+        <div class="main-content">
+            <div class="microscope-wrapper">
+                <div class="microscope-body">
+                    <canvas id="microscopeCanvas" width="500" height="500"></canvas>
+                </div>
+                <div class="magnification-display">
+                    <span id="currentMagnification">100x</span>
+                    <span id="currentMode" style="margin-left: 10px; color: #aaa;">普通模式</span>
+                </div>
+            </div>
+            
+            <div class="controls-panel">
+                <div class="control-section">
+                    <h3>🎬 观察模式</h3>
+                    <div class="mode-buttons">
+                        <button class="mode-btn active" data-mode="normal">🔬 普通观察</button>
+                        <button class="mode-btn" data-mode="counting">📊 血细胞计数</button>
+                        <button class="mode-btn" data-mode="mitosis">🧬 细胞分裂</button>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>🔍 放大倍数</h3>
+                    <div class="magnification-buttons">
+                        <button class="mag-btn active" data-mag="100">100x</button>
+                        <button class="mag-btn" data-mag="400">400x</button>
+                        <button class="mag-btn" data-mag="1000">1000x</button>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>� 染色/荧光</h3>
+                    <div class="stain-buttons">
+                        <button class="stain-btn active" data-stain="normal">普通</button>
+                        <button class="stain-btn" data-stain="he">HE染色</button>
+                        <button class="stain-btn" data-stain="giemsa">吉姆萨</button>
+                        <button class="stain-btn" data-stain="dapi">DAPI荧光</button>
+                        <button class="stain-btn" data-stain="fitc">FITC荧光</button>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>�🎯 对焦调节</h3>
+                    <div class="focus-control">
+                        <div class="focus-knob coarse">
+                            <label>粗准焦螺旋</label>
+                            <input type="range" id="coarseFocus" min="0" max="100" value="50" step="5">
+                            <span id="coarseValue">50</span>
+                        </div>
+                        <div class="focus-knob fine">
+                            <label>细准焦螺旋</label>
+                            <input type="range" id="fineFocus" min="0" max="100" value="50" step="1">
+                            <span id="fineValue">50</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>📊 对焦状态</h3>
+                    <div class="focus-status">
+                        <div class="focus-meter">
+                            <div class="focus-fill" id="focusFill"></div>
+                        </div>
+                        <p id="focusText">正在对焦...</p>
+                        <p class="score">得分: <span id="focusScore">0</span></p>
+                    </div>
+                </div>
+                
+                <div class="control-section" id="countingSection" style="display: none;">
+                    <h3>📊 血细胞计数</h3>
+                    <div class="counting-controls">
+                        <p>点击视野中的细胞进行计数</p>
+                        <p>红细胞: <span id="rbcCount">0</span></p>
+                        <p>白细胞: <span id="wbcCount">0</span></p>
+                        <p>血小板: <span id="pltCount">0</span></p>
+                        <button id="verifyCount">验证计数</button>
+                        <button id="resetCount">重置计数</button>
+                        <p id="countResult"></p>
+                    </div>
+                </div>
+                
+                <div class="control-section" id="mitosisSection" style="display: none;">
+                    <h3>🧬 有丝分裂</h3>
+                    <div class="mitosis-controls">
+                        <div class="phase-buttons">
+                            <button class="phase-btn" data-phase="interphase">间期</button>
+                            <button class="phase-btn" data-phase="prophase">前期</button>
+                            <button class="phase-btn" data-phase="metaphase">中期</button>
+                            <button class="phase-btn" data-phase="anaphase">后期</button>
+                            <button class="phase-btn" data-phase="telophase">末期</button>
+                        </div>
+                        <button id="playAnimation">▶️ 播放动画</button>
+                        <p id="phaseDescription">点击阶段按钮查看特征</p>
+                    </div>
+                </div>
+                
+                <div class="control-section">
+                    <h3>📝 观察记录</h3>
+                    <textarea id="observationNotes" placeholder="在此记录你的观察发现..."></textarea>
+                    <button id="saveRecord">保存记录</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="records-section">
+            <h3>📋 历史观察记录</h3>
+            <div id="recordsList"></div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
